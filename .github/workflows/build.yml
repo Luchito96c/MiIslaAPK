@@ -12,7 +12,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
       
       
-      - run: |
+      - run: |2
           mkdir -p app/src/main/java/com/luchito/miisla
           cat > settings.gradle <<'EOF'
           pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}
