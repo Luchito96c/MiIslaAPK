@@ -1,5 +1,8 @@
-name: assembleDebuge Buildld
-on: [push, workflow_dispatch]
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -8,82 +11,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
-      
-      
-      - run: |2
-          mkdir -p app/src/main/java/com/luchito/miisla
-          cat > settings.gradle <<'EOF'
-          pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}
-          dependencyResolutionManagement{repositories{google();mavenCentral()}}
-          rootProject.name="MiIsla"
-          include ":app"
-          EOF
-          cat > build.gradle <<'EOF'
-          plugins{id 'com.android.application' version '8.5.2' apply false}
-          EOF
-          cat > app/build.gradle <<'EOF'
-          plugins{id 'com.android.application'}
-          android{namespace 'com.luchito.miisla';compileSdk 34
-          defaultConfig{applicationId 'com.luchito.miisla';minSdk 26;targetSdk 34;versionCode 1;versionName '1.0'}}
-          EOF
-          cat > app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-          <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
-          <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-          <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-          <application android:label="Mi Isla" android:theme="@android:style/Theme.Material.NoActionBar">
-          <activity android:name=".MainActivity" android:exported="true">
-          <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-          </activity>
-          <service android:name=".IslandService" android:foregroundServiceType="specialUse"/>
-          </application></manifest>
-          EOF
-          cat > app/src/main/java/com/luchito/miisla/MainActivity.java <<'EOF'
-          package com.luchito.miisla;
-          import android.app.Activity;import android.content.Intent;import android.graphics.Color;import android.graphics.drawable.GradientDrawable;import android.net.Uri;import android.os.Bundle;import android.provider.Settings;import android.view.Gravity;import android.widget.*;
-          public class MainActivity extends Activity{
-          TextView btn;
-          GradientDrawable bg(int c,int r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(r);return g;}
-          protected void onCreate(Bundle b){super.onCreate(b);
-          ScrollView s=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(50,70,50,50);l.setBackgroundColor(Color.parseColor("#2B1A12"));s.addView(l);
-          TextView t=new TextView(this);t.setText("Mi Isla");t.setTextColor(Color.parseColor("#F3D9A4"));t.setTextSize(34);l.addView(t);
-          TextView st=new TextView(this);st.setText("Barra flotante interactiva");st.setTextColor(Color.parseColor("#C9A86A"));st.setTextSize(17);l.addView(st);
-          btn=new TextView(this);btn.setText("●  Activo");btn.setTextColor(Color.BLACK);btn.setGravity(Gravity.CENTER);btn.setTextSize(20);btn.setPadding(0,35,0,35);btn.setBackground(bg(Color.parseColor("#E8C87E"),60));
-          LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=50;l.addView(btn,p);
-          TextView prev=new TextView(this);prev.setText("Vista previa");prev.setTextColor(Color.WHITE);prev.setTextSize(20);prev.setPadding(0,60,0,20);l.addView(prev);
-          TextView pill=new TextView(this);pill.setText("●  10:43    90%");pill.setTextColor(Color.WHITE);pill.setGravity(Gravity.CENTER);pill.setBackground(bg(Color.BLACK,80));pill.setPadding(0,25,0,25);
-          LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(420,-2);pp.gravity=Gravity.CENTER_HORIZONTAL;l.addView(pill,pp);
-          TextView info=new TextView(this);info.setText("\nPill compacta  •  126px  •  Y 8px\n\nHome    A ti    Demo    Ajustes\n\nPower 5 of 5\nConnectivity 10 of 10\nActivities 17 of 17\n\nColores: Arena dorada\nIdioma: Español");info.setTextColor(Color.parseColor("#EADFC8"));info.setTextSize(17);l.addView(info);
-          TextView perm=new TextView(this);perm.setText("PERMISOS XIAOMI / REDMI");perm.setTextColor(Color.parseColor("#FF6B6B"));perm.setTextSize(18);perm.setPadding(0,50,0,20);l.addView(perm);
-          String[] names={"Mostrar sobre otras apps","Inicio automático","Sin restricciones de batería"};
-          for(String n:names){TextView x=new TextView(this);x.setText(n);x.setGravity(Gravity.CENTER);x.setTextColor(Color.BLACK);x.setPadding(0,30,0,30);x.setBackground(bg(Color.parseColor("#E8C87E"),40));LinearLayout.LayoutParams q=new LinearLayout.LayoutParams(-1,-2);q.topMargin=20;l.addView(x,q);
-          x.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));}
-          btn.setOnClickListener(v->{if(!Settings.canDrawOverlays(this)){startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));}else{startService(new Intent(this,IslandService.class));
-                          Toast.makeText(this,"Mi Isla activada",Toast.LENGTH_SHORT).show();});setContentView(s);}}
-         EOF   
-         cat > app/src/main/java/com/luchito/miisla/IslandService.java <<'EOF'
-          package com.luchito.miisla;
-          import android.app.*;import android.content.*;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.os.*;import android.view.*;import android.widget.TextView;import java.text.SimpleDateFormat;import java.util.*;
-          public class IslandService extends Service{
-          WindowManager wm;TextView pill;boolean big=false;Handler h=new Handler(Looper.getMainLooper());
-          public IBinder onBind(Intent i){return null;}
-          int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
-                    public void onCreate(){super.onCreate();
-          NotificationChannel c=new NotificationChannel("isla","Mi Isla",NotificationManager.IMPORTANCE_LOW);getSystemService(NotificationManager.class).createNotificationChannel(c);
-          startForeground(1,new Notification.Builder(this,"isla").setContentTitle("Mi Isla").setContentText("Activo").setSmallIcon(android.R.drawable.ic_dialog_info).build());       wm=(WindowManager)getSystemService(WINDOW_SERVICE);pill=new TextView(this);pill.setTextColor(Color.WHITE);pill.setGravity(Gravity.CENTER);pill.setTextSize(14);
-          GradientDrawable g=new GradientDrawable();g.setColor(Color.BLACK);g.setCornerRadius(dp(40));pill.setBackground(g);
-                    WindowManager.LayoutParams p=new WindowManager.LayoutParams(dp(150),dp(36),WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
-          p.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;p.y=dp(8);wm.addView(pill,p);
-          pill.setOnClickListener(v->{big=!big;p.width=dp(big?320:150);p.height=dp(big?90:36);wm.updateViewLayout(pill,p);});
-            Runnable r=new Runnable(){public void run(){String time=new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date());
-          Intent bat=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));int lvl=bat.getIntExtra(BatteryManager.EXTRA_LEVEL,0);
-          pill.setText(big?"Mi Isla\n"+time+"  •  Batería "+lvl+"%":"●  "+time+"   "+lvl+"%");h.postDelayed(this,10000);}};h.stDelayed(r,1000);} public int onStartCommand(Intent i,int f,int id){return START_STICKY;}
-          public void onDestroy(){if(pill!=null)wm.removeView(pill);super.onDestroy();}}
-          EOF
-      - run: gradle assembleDebug
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: MiIsla-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
