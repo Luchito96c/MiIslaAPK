@@ -45,3 +45,12 @@ public class IslandService extends Service {
         p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
         p.y = 20;
         wm.addView(isla,
+ p);
+        return START_STICKY;
+    }
+
+    public void onDestroy() {
+        if (isla != null) wm.removeView(isla);
+        super.onDestroy();
+    }
+}
