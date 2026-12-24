@@ -63,8 +63,8 @@ jobs:
           x.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));}
           btn.setOnClickListener(v->{if(!Settings.canDrawOverlays(this)){startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));}else{startService(new Intent(this,IslandService.class));
                           Toast.makeText(this,"Mi Isla activada",Toast.LENGTH_SHORT).show();});setContentView(s);}}
-          EOF
-          cat > app/src/main/java/com/luchito/miisla/IslandService.java <<'EOF'
+         EOF   
+         cat > app/src/main/java/com/luchito/miisla/IslandService.java <<'EOF'
           package com.luchito.miisla;
           import android.app.*;import android.content.*;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.os.*;import android.view.*;import android.widget.TextView;import java.text.SimpleDateFormat;import java.util.*;
           public class IslandService extends Service{
