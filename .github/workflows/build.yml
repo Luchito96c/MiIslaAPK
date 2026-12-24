@@ -62,3 +62,31 @@ jobs:
           for(String n:names){TextView x=new TextView(this);x.setText(n);x.setGravity(Gravity.CENTER);x.setTextColor(Color.BLACK);x.setPadding(0,30,0,30);x.setBackground(bg(Color.parseColor("#E8C87E"),40));LinearLayout.LayoutParams q=new LinearLayout.LayoutParams(-1,-2);q.topMargin=20;l.addView(x,q);
           x.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));}
           btn.setOnClickListener(v->{if(!Settings.canDrawOverlays(this)){startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));}else{startService(new Intent(this,IslandService.class));Toast
+                          setContentView(s);}}
+          EOF
+          cat > app/src/main/java/com/luchito/miisla/IslandService.java <<'EOF'
+          package com.luchito.miisla;
+          import android.app.*;import android.content.*;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.os.*;import android.view.*;import android.widget.TextView;import java.text.SimpleDateFormat;import java.util.*;
+          public class IslandService extends Service{
+          WindowManager wm;TextView pill;boolean big=false;Handler h=new Handler(Looper.getMainLooper());
+          public IBinder onBind(Intent i){return null;}
+          int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
+                    public void onCreate(){super.onCreate();
+          NotificationChannel c=new NotificationChannel("isla","Mi Isla",NotificationManager.IMPORTANCE_LOW);getSystemService(NotificationManager.class).createNotificationChannel(c);
+          startForeground(1,new Notification.Builder(this,"isla").setContentTitle("Mi Isla").setContentText("Activo").setSmallIcon(android.R.drawable.ic_dialog_info).build());
+          wm=(WindowManager)getSystemService(WINDOW_SERVICE);pill=new TextView(this);pill.setTextColor(Color.WHITE);pill.setGravity(Gravity.CENTER);pill.setTextSize(14);
+          GradientDrawable g=new GradientDrawable();g.setColor(Color.BLACK);g.setCornerRadius(dp(40));pill.setBackground(g);
+                    WindowManager.LayoutParams p=new WindowManager.LayoutParams(dp(150),dp(36),WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
+          p.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;p.y=dp(8);wm.addView(pill,p);
+          pill.setOnClickListener(v->{big=!big;p.width=dp(big?320:150);p.height=dp(big?90:36);wm.updateViewLayout(pill,p);});
+                    Runnable r=new Runnable(){public void run(){String time=new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date());
+          Intent bat=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));int lvl=bat.getIntExtra(BatteryManager.EXTRA_LEVEL,0);
+          pill.setText(big?"Mi Isla\n"+time+"  •  Batería "+lvl+"%":"●  "+time+"   "+lvl+"%");h.postDelayed(this,10000);}};h.post(r);}
+          public int onStartCommand(Intent i,int f,int id){return START_STICKY;}
+          public void onDestroy(){if(pill!=null)wm.removeView(pill);super.onDestroy();}}
+          EOF
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiIsla-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
