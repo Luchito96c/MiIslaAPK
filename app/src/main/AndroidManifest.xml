@@ -11,7 +11,7 @@
 
     <application
         android:label="Mi Isla"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@drawable/logo"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="true">
 
