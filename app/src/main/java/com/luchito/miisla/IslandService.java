@@ -49,6 +49,14 @@ public class IslandService extends Service {
         return START_STICKY;
     }
 
+       private void actualizar() {
+        if (isla == null) return;
+        WindowManager.LayoutParams p = (WindowManager.LayoutParams) isla.getLayoutParams();
+        p.width = abierta ? 700 : 420;
+        p.height = abierta ? 220 : 110;
+        isla.setText(abierta ? "Mi Isla" : "");
+        wm.updateViewLayout(isla, p);
+       }
     public void onDestroy() {
         if (isla != null) wm.removeView(isla);
         super.onDestroy();
