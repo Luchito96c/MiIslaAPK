@@ -62,11 +62,11 @@ jobs:
           for(String n:names){TextView x=new TextView(this);x.setText(n);x.setGravity(Gravity.CENTER);x.setTextColor(Color.BLACK);x.setPadding(0,30,0,30);x.setBackground(bg(Color.parseColor("#E8C87E"),40));LinearLayout.LayoutParams q=new LinearLayout.LayoutParams(-1,-2);q.topMargin=20;l.addView(x,q);
           x.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));}
           btn.setOnClickListener(v->{if(!Settings.canDrawOverlays(this)){startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));}else{startService(new Intent(this,IslandService.class));Toast
-                          .makeText(this,"Mi Isla activada",Toast.LENGTH_SHORT).show();});setContentView(s);}}
+                          Toast.makeText(this,"Mi Isla activada",Toast.LENGTH_SHORT).show();});setContentView(s);}}
           EOF
           cat > app/src/main/java/com/luchito/miisla/IslandService.java <<'EOF'
           package com.luchito.miisla;
-          import android.app.*;import android.content.*;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.os.*;import android.view.*;import android.widget.TextView;import java.text.SimpleDateFormat;import java.util.*;
+          importtentView android.app.*;import android.content.*;import android.graphics.*;import android.graphics.drawable.GradientDrawable;import android.os.*;import android.view.*;import android.widget.TextView;import java.text.SimpleDateFormat;import java.util.*;
           public class IslandService extends Service{
           WindowManager wm;TextView pill;boolean big=false;Handler h=new Handler(Looper.getMainLooper());
           public IBinder onBind(Intent i){return null;}
