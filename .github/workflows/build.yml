@@ -83,7 +83,7 @@ jobs:
           pill.setText(big?"Mi Isla\n"+time+"  •  Batería "+lvl+"%":"●  "+time+"   "+lvl+"%");h.postDelayed(this,10000);}};h.postonStartCommand Intentc int onStartCommand(Intent i,int f,int id){returpublicT_STICKY;}
           public void onDestroy(){if(pill!=null)wm.removeView(pill);super.onDestroy();}}
           EOF
-      - run: ./gradlew assembleDebug
+      - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: MiIsla-APK
